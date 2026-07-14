@@ -1,0 +1,150 @@
+erDiagram
+    USER {
+        bigint user_id PK
+        varchar username
+        varchar email
+        varchar password_hash
+        varchar full_name
+        varchar phone
+        varchar status
+        datetime created_at
+        datetime updated_at
+    }
+
+    ROLE {
+        bigint role_id PK
+        varchar role_name
+        varchar description
+    }
+
+    USER_ROLE {
+        bigint user_role_id PK
+        bigint user_id FK
+        bigint role_id FK
+    }
+
+    COURSE {
+        bigint course_id PK
+        bigint instructor_id FK
+        bigint category_id FK
+        varchar title
+        text description
+        decimal price
+        varchar status
+        datetime created_at
+        datetime updated_at
+    }
+
+    CATEGORY {
+        bigint category_id PK
+        varchar name
+        text description
+    }
+
+    LESSON {
+        bigint lesson_id PK
+        bigint course_id FK
+        varchar title
+        text content_url
+        int duration_minutes
+        int order_number
+    }
+
+    ENROLLMENT {
+        bigint enrollment_id PK
+        bigint user_id FK
+        bigint course_id FK
+        datetime enrolled_at
+        varchar status
+        decimal amount_paid
+    }
+
+    LEARNING_PROGRESS {
+        bigint progress_id PK
+        bigint user_id FK
+        bigint lesson_id FK
+        boolean completed
+        datetime completed_at
+        datetime last_accessed_at
+        varchar device_info
+    }
+
+    SUBSCRIPTION_PLAN {
+        bigint subscription_plan_id PK
+        varchar name
+        decimal price
+        int duration_days
+        text description
+        varchar status
+    }
+
+    SUBSCRIPTION {
+        bigint subscription_id PK
+        bigint user_id FK
+        bigint subscription_plan_id FK
+        datetime start_date
+        datetime end_date
+        varchar status
+        boolean auto_renew
+    }
+
+    PAYMENT {
+        bigint payment_id PK
+        bigint user_id FK
+        bigint course_id FK
+        bigint promotion_id FK
+        decimal amount
+        varchar currency
+        varchar payment_method
+        varchar status
+        datetime paid_at
+        varchar transaction_reference
+    }
+
+    PROMOTION {
+        bigint promotion_id PK
+        varchar name
+        text description
+        datetime start_date
+        datetime end_date
+        varchar status
+    }
+
+    COURSE_PROMOTION {
+        bigint course_promotion_id PK
+        bigint course_id FK
+        bigint promotion_id FK
+    }
+
+    USER_PROMOTION {
+        bigint user_promotion_id PK
+        bigint user_id FK
+        bigint promotion_id FK
+    }
+
+    USER ||--o{ USER_ROLE : has
+    ROLE ||--o{ USER_ROLE : assigned_to
+
+    USER ||--o{ COURSE : creates
+    CATEGORY ||--o{ COURSE : classifies
+
+    COURSE ||--o{ LESSON : contains
+
+    USER ||--o{ ENROLLMENT : makes
+    COURSE ||--o{ ENROLLMENT : has
+
+    USER ||--o{ LEARNING_PROGRESS : has
+    LESSON ||--o{ LEARNING_PROGRESS : tracks
+
+    USER ||--o{ SUBSCRIPTION : has
+    SUBSCRIPTION_PLAN ||--o{ SUBSCRIPTION : includes
+
+    USER ||--o{ PAYMENT : makes
+    COURSE ||--o{ PAYMENT : has
+    PROMOTION ||--o{ PAYMENT : applies
+
+    COURSE ||--o{ COURSE_PROMOTION : receives
+    PROMOTION ||--o{ COURSE_PROMOTION : applies_to
+
+    USER ||--o{ USER_PROMOTION : receives
+    PROMOTION ||--o{ USER_PROMOTION : applies_to
